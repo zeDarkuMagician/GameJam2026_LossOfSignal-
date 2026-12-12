@@ -2,10 +2,13 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 
-[RequireComponent(typeof(CharacterController))]
-[RequireComponent(typeof(PlayerInput))]
 public class PlayerMovement : MonoBehaviour
 {
+    [Header("Input")]
+    [SerializeField] private InputActionAsset inputActions;
+    [Tooltip("Path to the Vector2 move action, formatted as ActionMap/Action.")]
+    [SerializeField] private string moveActionPath = "Player/Move";
+
     [Header("Movement")]
     [SerializeField] private float moveSpeed = 5f;
     [SerializeField] private float rotationSpeed = 720f; // degrees per second
@@ -16,25 +19,51 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private Transform cameraTransform;
 
     private CharacterController controller;
-    private PlayerInput playerInput;
+    private InputActionAsset actions;   // this player's private copy
     private InputAction moveAction;
     private float verticalVelocity;
+
+    public InputDevice Device { get; private set; }
+    public bool HasDevice => Device != null;
 
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
-        playerInput = GetComponent<PlayerInput>();
 
-        // The action name must match the one in your Input Actions asset ("Move").
-        moveAction = playerInput.actions["Move"];
+        actions = Instantiate(inputActions);
+        moveAction = actions.FindAction(moveActionPath, throwIfNotFound: true);
+    }
+
+    private void OnDestroy()
+    {
+        if (actions != null)
+            Destroy(actions);
+    }
+
+    /// <summary>Makes this player respond only to the given device.</summary>
+    public void AssignDevice(InputDevice device)
+    {
+        Device = device;
+        actions.devices = new[] { device };
+        actions.Enable();
+    }
+
+    /// <summary>Frees this player so another device can claim it.</summary>
+    public void UnassignDevice()
+    {
+        Device = null;
+        actions.Disable();
+        actions.devices = null;
     }
 
     private void Update()
     {
-        Vector2 input = Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
+        Vector2 input = HasDevice
+            ? Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f)
+            : Vector2.zero;
+
         Vector3 direction = GetMoveDirection(input);
 
-        // Horizontal movement
         Vector3 velocity = direction * moveSpeed;
 
         // Simple gravity so the player stays on the ground
@@ -56,16 +85,11 @@ public class PlayerMovement : MonoBehaviour
 
     private Vector3 GetMoveDirection(Vector2 input)
     {
-        Vector3 direction = new Vector3(input.x, 0f, input.y);
+        if (cameraTransform == null)
+            return new Vector3(input.x, 0f, input.y);
 
-        if (cameraTransform != null)
-        {
-            // Project camera axes onto the ground plane
-            Vector3 forward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized;
-            Vector3 right = Vector3.ProjectOnPlane(cameraTransform.right, Vector3.up).normalized;
-            direction = right * input.x + forward * input.y;
-        }
-
-        return direction;
+        Vector3 forward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized;
+        Vector3 right = Vector3.ProjectOnPlane(cameraTransform.right, Vector3.up).normalized;
+        return right * input.x + forward * input.y;
     }
 }
