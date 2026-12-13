@@ -29,7 +29,6 @@ public class PlayerLink : MonoBehaviour
 
     [Header("Events")]
     public UnityEvent onLinkBroken;
-    public SceneReloader sceneReloader;
 
     private LineRenderer line;
 

@@ -5,9 +5,12 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Scenes/Michi/StartScreen.unity
+    guid: 51830f6ecf3602a42991ab6c75be52a0
   - enabled: 1
     path: Assets/Scenes/Michi/Michi_Test.unity
     guid: c75f51a64b1236f47acdcf9322e99741
