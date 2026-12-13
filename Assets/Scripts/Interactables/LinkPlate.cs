@@ -33,6 +33,8 @@ public class LinkPlate : MonoBehaviour
         if (player == null || !occupants.Add(player))
             return;
 
+        Debug.Log($"{name} entered by {(player != null ? player.name : "nothing")}");
+
         if (occupants.Count == 1)
             onPressed?.Invoke();
 

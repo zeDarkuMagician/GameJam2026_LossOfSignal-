@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -18,6 +19,11 @@ public class PlayerMovement : MonoBehaviour
     [Tooltip("If set, movement is relative to this camera's yaw. Leave empty for a fixed top-down camera aligned to world axes.")]
     [SerializeField] private Transform cameraTransform;
 
+    [SerializeField] private Animator animator;
+    [Tooltip("Name of the bool parameter in the Animator Controller.")]
+    [SerializeField] private string openParameter = "IsWalking";
+    public bool isWalking = false;
+
     private CharacterController controller;
     private InputActionAsset actions;   // this player's private copy
     private InputAction moveAction;
@@ -32,6 +38,9 @@ public class PlayerMovement : MonoBehaviour
 
         actions = Instantiate(inputActions);
         moveAction = actions.FindAction(moveActionPath, throwIfNotFound: true);
+
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
     }
 
     private void OnDestroy()
@@ -81,6 +90,15 @@ public class PlayerMovement : MonoBehaviour
             transform.rotation = Quaternion.RotateTowards(
                 transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
         }
+
+        if (velocity.x > 0.01f || velocity.y < 0.01f)
+        {
+            isWalking = true;
+        }
+        else
+        {
+            isWalking = false;
+        }
     }
 
     private Vector3 GetMoveDirection(Vector2 input)
@@ -91,5 +109,23 @@ public class PlayerMovement : MonoBehaviour
         Vector3 forward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized;
         Vector3 right = Vector3.ProjectOnPlane(cameraTransform.right, Vector3.up).normalized;
         return right * input.x + forward * input.y;
+    }
+
+    public void Walking()
+    {
+        if (isWalking)
+        {
+            animator.SetBool(openParameter, true);
+        }
+
+    }
+
+    public void Idle()
+    {
+        if (!isWalking)
+        {
+            animator.SetBool(openParameter, false);
+        }
+
     }
 }

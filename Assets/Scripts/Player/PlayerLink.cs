@@ -29,12 +29,18 @@ public class PlayerLink : MonoBehaviour
 
     [Header("Events")]
     public UnityEvent onLinkBroken;
+    public SceneReloader sceneReloader;
 
     private LineRenderer line;
 
     /// <summary>0 = players on top of each other, 1 = link about to break.</summary>
     public float Tension { get; private set; }
     public bool IsBroken { get; private set; }
+
+    public PlayerMovement PlayerA => playerA;
+    public PlayerMovement PlayerB => playerB;
+    public float MaxDistance => maxDistance;
+    public Vector3 AnchorOffset => anchorOffset;
 
     private void Awake()
     {
