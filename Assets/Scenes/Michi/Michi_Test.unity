@@ -7432,6 +7432,7 @@ MonoBehaviour:
   players:
   - {fileID: 8810006}
   - {fileID: 1642681614}
+  logJoinInfo: 1
 --- !u!4 &398277587
 Transform:
   m_ObjectHideFlags: 0
@@ -26458,8 +26459,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 57.58709, y: 1, z: 90.26535}
-  m_Center: {x: 0.5304947, y: 0, z: 25.56414}
+  m_Size: {x: 57.58709, y: 1, z: 99.617355}
+  m_Center: {x: 0.5304947, y: 0, z: 30.240143}
 --- !u!4 &1243666990
 Transform:
   m_ObjectHideFlags: 0
